@@ -1,0 +1,87 @@
+{
+  "version": "0.1.0",
+  "variant": "A_ULTRA_CHILL",
+  "casting": {
+    "chargeCycleMs": 1500,
+    "sweetZoneMin": 0.62,
+    "sweetZoneMax": 0.86,
+    "sweetZoneRareBonus": 0.12,
+    "sweetZoneWaitMultiplier": 0.82,
+    "flightDurationMs": 550
+  },
+  "waiting": {
+    "baseWaitMinMs": 2600,
+    "baseWaitMaxMs": 5200,
+    "nibbleCountMin": 1,
+    "nibbleCountMax": 2,
+    "nibbleIntervalMinMs": 900,
+    "nibbleIntervalMaxMs": 1500,
+    "biteWindowBaseMs": 1200,
+    "rodBiteWindowBonusMsPerLevel": 80
+  },
+  "reeling": {
+    "allowLineSnap": false,
+    "commonDurationMs": 1400,
+    "uncommonDurationMs": 1900,
+    "rareTargetProgress": 100,
+    "legendaryTargetProgress": 135,
+    "rareProgressPerSecHold": 26,
+    "legendaryProgressPerSecHold": 23,
+    "passiveProgressDecayPerSec": 4,
+    "rareTensionGainPerSec": 34,
+    "legendaryTensionGainPerSec": 42,
+    "tensionCoolPerSec": 46,
+    "tensionWarningThreshold": 72,
+    "tensionOverloadThreshold": 96,
+    "overloadSlipPenalty": 10,
+    "lineTensionReductionPerLevel": 0.08,
+    "lineSpeedBonusPerLevel": 0.09
+  },
+  "rarityWeights": {
+    "common": 68,
+    "uncommon": 22,
+    "rare": 8,
+    "legendary": 2
+  },
+  "economy": {
+    "discoveryBonusMultiplier": 0.6,
+    "recordSizeBonusMultiplier": 0.25,
+    "sizeCoinScaleMin": 0.85,
+    "sizeCoinScaleMax": 1.35
+  },
+  "autoFish": {
+    "unlockCatchesRequired": 5,
+    "baseCycleSec": 26,
+    "rodSpeedFactorPerLevel": 0.08,
+    "offlineMinAwaySec": 60,
+    "offlineMaxCapSec": 28800,
+    "offlineEfficiencyFactor": 0.68
+  },
+  "atmosphere": {
+    "dayCycleDurationSec": 420,
+    "initialCyclePhase": 0.12
+  },
+  "upgrades": {
+    "rod": [
+      { "level": 1, "cost": 0, "waitMultiplier": 1.0, "autoMultiplier": 1.0, "biteBonusMs": 0 },
+      { "level": 2, "cost": 120, "waitMultiplier": 0.92, "autoMultiplier": 1.12, "biteBonusMs": 80 },
+      { "level": 3, "cost": 320, "waitMultiplier": 0.84, "autoMultiplier": 1.25, "biteBonusMs": 160 },
+      { "level": 4, "cost": 720, "waitMultiplier": 0.76, "autoMultiplier": 1.40, "biteBonusMs": 240 },
+      { "level": 5, "cost": 1450, "waitMultiplier": 0.68, "autoMultiplier": 1.58, "biteBonusMs": 320 }
+    ],
+    "line": [
+      { "level": 1, "cost": 0, "tensionMultiplier": 1.0, "reelSpeedMultiplier": 1.0, "sizeBonus": 0.0 },
+      { "level": 2, "cost": 140, "tensionMultiplier": 0.90, "reelSpeedMultiplier": 1.10, "sizeBonus": 0.05 },
+      { "level": 3, "cost": 360, "tensionMultiplier": 0.80, "reelSpeedMultiplier": 1.22, "sizeBonus": 0.10 },
+      { "level": 4, "cost": 800, "tensionMultiplier": 0.70, "reelSpeedMultiplier": 1.35, "sizeBonus": 0.16 },
+      { "level": 5, "cost": 1600, "tensionMultiplier": 0.60, "reelSpeedMultiplier": 1.50, "sizeBonus": 0.24 }
+    ],
+    "bait": [
+      { "level": 1, "cost": 0, "uncommonBoost": 1.0, "rareBoost": 1.0, "legendaryBoost": 1.0, "coinMultiplier": 1.0 },
+      { "level": 2, "cost": 260, "uncommonBoost": 1.18, "rareBoost": 1.35, "legendaryBoost": 1.25, "coinMultiplier": 1.12 },
+      { "level": 3, "cost": 680, "uncommonBoost": 1.30, "rareBoost": 1.70, "legendaryBoost": 1.65, "coinMultiplier": 1.26 },
+      { "level": 4, "cost": 1450, "uncommonBoost": 1.38, "rareBoost": 2.05, "legendaryBoost": 2.25, "coinMultiplier": 1.42 },
+      { "level": 5, "cost": 2800, "uncommonBoost": 1.46, "rareBoost": 2.45, "legendaryBoost": 3.00, "coinMultiplier": 1.62 }
+    ]
+  }
+}
