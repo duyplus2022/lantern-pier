@@ -1,0 +1,239 @@
+[
+  {
+    "id": "harbor_pier",
+    "order": 1,
+    "unlockRule": {
+      "minLitLanterns": 0,
+      "orMinBaitLevel": 1,
+      "unlockCostCoins": 0,
+      "note": "Starting wooden harbor pier, always unlocked."
+    },
+    "atmosphere": {
+      "dayCycleDurationSec": 420,
+      "initialCyclePhase": 0.12,
+      "weatherBias": { "clear": 1.2, "breeze": 1.1, "mist": 0.85, "rain": 0.85 },
+      "palettes": {
+        "dusk": {
+          "top": "#242752",
+          "mid": "#4D3B6B",
+          "horizon": "#D97E5C",
+          "waterTop": "#2E6674",
+          "waterBottom": "#153644"
+        },
+        "twilight": {
+          "top": "#151B36",
+          "mid": "#1B2340",
+          "horizon": "#344068",
+          "waterTop": "#1F5C6B",
+          "waterBottom": "#0F2B38"
+        },
+        "night": {
+          "top": "#0D1328",
+          "mid": "#16203C",
+          "horizon": "#223354",
+          "waterTop": "#174857",
+          "waterBottom": "#0A1E29"
+        }
+      },
+      "ambientProps": [
+        "harbor_hills",
+        "wooden_pier_pilings",
+        "starter_welcome_lantern"
+      ],
+      "companion": {
+        "type": "tuxedo_pier_cat",
+        "position": "pier_deck",
+        "reactionOnRareBite": "tail_flick_and_soft_hop"
+      }
+    },
+    "audioProfile": {
+      "ambienceStyle": "gentle_harbor_ripples_and_dusk_breeze",
+      "musicPentatonicScaleHz": [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0],
+      "externalAudioBytes": 0
+    },
+    "gameplayModifiers": {
+      "waitMultiplier": 1.0,
+      "coinMultiplier": 1.0,
+      "rareWeightMultiplier": 1.0,
+      "legendaryWeightMultiplier": 1.0,
+      "maxLanternSlots": 15
+    },
+    "fishPoolIds": [
+      "silver_minnow",
+      "harbor_perch",
+      "dusk_goby",
+      "pebble_bream",
+      "reed_loach",
+      "mist_sardine",
+      "jade_carp",
+      "amber_trout",
+      "willow_catfish",
+      "moss_sunfish",
+      "twilight_koi",
+      "violet_ribbonfish",
+      "moonfin_tetra",
+      "lantern_arowana",
+      "starlight_sturgeon"
+    ]
+  },
+  {
+    "id": "misty_lotus_cove",
+    "order": 2,
+    "unlockRule": {
+      "sourceSpotId": "harbor_pier",
+      "minLitLanterns": 8,
+      "orMinBaitLevel": 3,
+      "unlockCostCoins": 0,
+      "note": "Unlocks gently for free once player lights 8 lanterns at Pier 1 OR upgrades Bait to Lv.3."
+    },
+    "atmosphere": {
+      "dayCycleDurationSec": 450,
+      "initialCyclePhase": 0.18,
+      "weatherBias": { "clear": 0.9, "breeze": 1.0, "mist": 1.45, "rain": 0.95 },
+      "palettes": {
+        "dusk": {
+          "top": "#23254A",
+          "mid": "#463963",
+          "horizon": "#D98A7C",
+          "waterTop": "#245C62",
+          "waterBottom": "#102E35"
+        },
+        "twilight": {
+          "top": "#141D36",
+          "mid": "#1A2B45",
+          "horizon": "#2E4C63",
+          "waterTop": "#1A525C",
+          "waterBottom": "#0B252E"
+        },
+        "night": {
+          "top": "#0C1526",
+          "mid": "#132338",
+          "horizon": "#1E3B4D",
+          "waterTop": "#14424C",
+          "waterBottom": "#081C24"
+        }
+      },
+      "ambientProps": [
+        "floating_lotus_pads",
+        "soft_water_mist_ribbons",
+        "curved_wooden_arch_dock",
+        "distant_lantern_pavilion_silhouette",
+        "drifting_paper_flower_lanterns"
+      ],
+      "companion": {
+        "type": "calico_pier_cat",
+        "position": "curved_dock_rail",
+        "reactionOnRareBite": "tail_flick_and_soft_hop"
+      }
+    },
+    "audioProfile": {
+      "ambienceStyle": "soft_lotus_lake_breeze_with_distant_water_drop",
+      "musicPentatonicScaleHz": [293.66, 329.63, 392.0, 440.0, 523.25, 587.33],
+      "externalAudioBytes": 0
+    },
+    "gameplayModifiers": {
+      "waitMultiplier": 1.04,
+      "coinMultiplier": 1.15,
+      "rareWeightMultiplier": 1.12,
+      "legendaryWeightMultiplier": 1.15,
+      "maxLanternSlots": 15
+    },
+    "fishPoolIds": [
+      "lotus_dace",
+      "cove_bitterling",
+      "dew_rasbora",
+      "bamboo_chub",
+      "paper_bleak",
+      "rain_gudgeon",
+      "celadon_gourami",
+      "silkfin_barbel",
+      "mossback_eel",
+      "copper_darter",
+      "petal_betta",
+      "indigo_knifefish",
+      "cloud_koi",
+      "crimson_lotus_dragonfish",
+      "moonveil_oarfish"
+    ]
+  },
+  {
+    "id": "rainy_night_harbor",
+    "order": 3,
+    "unlockRule": {
+      "sourceSpotId": "misty_lotus_cove",
+      "minLitLanterns": 8,
+      "orTotalLanterns": 16,
+      "orMinBaitLevel": 4,
+      "unlockCostCoins": 0,
+      "note": "Spot 3 (Priority 2): Rainy Night Harbor. Unlocks free at 8 Spot 2 lanterns OR 16 total lanterns OR Bait Lv.4."
+    },
+    "atmosphere": {
+      "dayCycleDurationSec": 480,
+      "initialCyclePhase": 0.42,
+      "weatherBias": { "clear": 0.65, "breeze": 0.95, "mist": 1.25, "rain": 1.65 },
+      "palettes": {
+        "dusk": {
+          "top": "#1A213E",
+          "mid": "#303659",
+          "horizon": "#9A6C6E",
+          "waterTop": "#1F4B5E",
+          "waterBottom": "#0C212E"
+        },
+        "twilight": {
+          "top": "#10172D",
+          "mid": "#182442",
+          "horizon": "#2D4263",
+          "waterTop": "#173D50",
+          "waterBottom": "#091A25"
+        },
+        "night": {
+          "top": "#090F21",
+          "mid": "#111C36",
+          "horizon": "#1C304E",
+          "waterTop": "#113344",
+          "waterBottom": "#06141E"
+        }
+      },
+      "ambientProps": [
+        "stone_harbor_quay",
+        "distant_lighthouse_beam",
+        "moored_sailboat_silhouette",
+        "warm_harbor_buoy_glow"
+      ],
+      "companion": {
+        "type": "ginger_harbor_cat",
+        "position": "harbor_bollard",
+        "reactionOnRareBite": "tail_flick_and_soft_hop"
+      }
+    },
+    "audioProfile": {
+      "ambienceStyle": "rainy_harbor_swell_and_distant_buoy_bell",
+      "musicPentatonicScaleHz": [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33],
+      "externalAudioBytes": 0
+    },
+    "gameplayModifiers": {
+      "waitMultiplier": 1.06,
+      "coinMultiplier": 1.28,
+      "rareWeightMultiplier": 1.22,
+      "legendaryWeightMultiplier": 1.25,
+      "maxLanternSlots": 15
+    },
+    "fishPoolIds": [
+      "harbor_anchovy",
+      "drizzle_smelt",
+      "pier_sculpin",
+      "quay_mullet",
+      "salt_herring",
+      "fog_sprat",
+      "squall_mackerel",
+      "brass_rockfish",
+      "buoy_flounder",
+      "tidal_seabass",
+      "beacon_snapper",
+      "tempest_dragonet",
+      "harbor_lantern_squid",
+      "lighthouse_emperor",
+      "eclipse_marlin"
+    ]
+  }
+]

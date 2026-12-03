@@ -1,0 +1,86 @@
+{
+  "rods": [
+    {
+      "id": "classic_bamboo",
+      "costCoins": 0,
+      "color": "#9C7B5C",
+      "tipColor": "#EBD4B4",
+      "waitMultiplier": 1.0,
+      "rareBoost": 1.0,
+      "rainMistRareBoost": 1.0,
+      "lureBonus": 1.0,
+      "biteWindowBonusMs": 0
+    },
+    {
+      "id": "lotus_drift_rod",
+      "costCoins": 220,
+      "color": "#7D9C82",
+      "tipColor": "#F6C4DC",
+      "waitMultiplier": 0.95,
+      "rareBoost": 1.04,
+      "rainMistRareBoost": 1.0,
+      "lureBonus": 1.0,
+      "biteWindowBonusMs": 60
+    },
+    {
+      "id": "harbor_tide_rod",
+      "costCoins": 520,
+      "color": "#4F6B88",
+      "tipColor": "#FFB454",
+      "waitMultiplier": 0.94,
+      "rareBoost": 1.03,
+      "rainMistRareBoost": 1.12,
+      "lureBonus": 1.05,
+      "biteWindowBonusMs": 90
+    },
+    {
+      "id": "firefly_lure_rod",
+      "costCoins": 950,
+      "color": "#5C4775",
+      "tipColor": "#FFE074",
+      "waitMultiplier": 0.93,
+      "rareBoost": 1.06,
+      "rainMistRareBoost": 1.06,
+      "lureBonus": 1.16,
+      "biteWindowBonusMs": 120
+    }
+  ],
+  "baits": [
+    {
+      "id": "glow_herb_standard",
+      "costCoins": 0,
+      "bobberColor": "#E86A58",
+      "commonCoinMultiplier": 1.0,
+      "rareBoost": 1.0,
+      "fotdBoost": 1.0,
+      "sizeBonus": 0.0
+    },
+    {
+      "id": "dew_worm_bait",
+      "costCoins": 180,
+      "bobberColor": "#5EEAD4",
+      "commonCoinMultiplier": 1.1,
+      "rareBoost": 1.0,
+      "fotdBoost": 1.05,
+      "sizeBonus": 0.02
+    },
+    {
+      "id": "lotus_petal_bait",
+      "costCoins": 440,
+      "bobberColor": "#F497B6",
+      "commonCoinMultiplier": 1.04,
+      "rareBoost": 1.08,
+      "fotdBoost": 1.25,
+      "sizeBonus": 0.04
+    },
+    {
+      "id": "starlight_spinner",
+      "costCoins": 820,
+      "bobberColor": "#FCD34D",
+      "commonCoinMultiplier": 1.05,
+      "rareBoost": 1.12,
+      "fotdBoost": 1.2,
+      "sizeBonus": 0.09
+    }
+  ]
+}

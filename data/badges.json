@@ -1,0 +1,17 @@
+[
+  { "id": "first_lantern", "icon": "🏮", "rewardOil": 2, "rule": { "type": "total_lanterns", "target": 1 } },
+  { "id": "spot_half_lit", "icon": "✨", "rewardOil": 3, "rule": { "type": "max_spot_lanterns", "target": 8 } },
+  { "id": "spot_full_lit", "icon": "🌟", "rewardOil": 5, "rule": { "type": "max_spot_lanterns", "target": 15 } },
+  { "id": "first_legendary", "icon": "👑", "rewardOil": 4, "rule": { "type": "rarity_caught", "rarity": "legendary", "target": 1 } },
+  { "id": "seven_cozy_days", "icon": "📅", "rewardOil": 5, "rule": { "type": "play_days", "target": 7 } },
+  { "id": "daily_helper", "icon": "📋", "rewardOil": 2, "rule": { "type": "quests_completed", "target": 3 } },
+  { "id": "fotd_hunter", "icon": "🎯", "rewardOil": 3, "rule": { "type": "fotd_catches", "target": 1 } },
+  { "id": "rain_listener", "icon": "🌧️", "rewardOil": 2, "rule": { "type": "rain_catches", "target": 3 } },
+  { "id": "mist_wanderer", "icon": "🌫️", "rewardOil": 2, "rule": { "type": "mist_catches", "target": 3 } },
+  { "id": "cove_traveler", "icon": "🌸", "rewardOil": 3, "rule": { "type": "spot_unlocked", "spotId": "misty_lotus_cove" } },
+  { "id": "harbor_voyager", "icon": "⚓", "rewardOil": 4, "rule": { "type": "spot_unlocked", "spotId": "rainy_night_harbor" } },
+  { "id": "pier_decorator", "icon": "🛋️", "rewardOil": 2, "rule": { "type": "owned_decor", "target": 1 } },
+  { "id": "lure_artist", "icon": "✦", "rewardOil": 3, "rule": { "type": "lure_catches", "target": 3 } },
+  { "id": "deep_focus", "icon": "⏱️", "rewardOil": 3, "rule": { "type": "focus_sessions", "target": 1 } },
+  { "id": "festival_guest", "icon": "🎏", "rewardOil": 3, "rule": { "type": "festival_catches", "target": 1 } }
+]

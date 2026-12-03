@@ -1,12 +1,15 @@
 /**
  * FishingEngine.js — Variant A (Ultra-Chill Cozy) 5-step fishing state machine
- * + active Auto-Fish controller + Dusk/Night cycle timer.
+ * + Optional Variant B Lure Cast & Retrieve mode (zero line snap!)
+ * + Active Auto-Fish controller + 3-Spot support + Weather/Festival/Shop integration.
  *
  * States:
- *   IDLE -> CHARGING -> CAST_FLIGHT -> WAITING -> NIBBLE -> BITE -> REELING -> CATCH_CARD
+ *   Float mode: IDLE -> CHARGING -> CAST_FLIGHT -> WAITING -> NIBBLE -> BITE -> REELING -> CATCH_CARD
+ *   Lure mode:  IDLE -> CHARGING -> CAST_FLIGHT -> LURE_RETRIEVE -> BITE -> REELING -> CATCH_CARD
  */
 
-import { getUpgradeTier, rollFishCatch } from './Economy.js';
+import { DEFAULT_SPOT_ID, inferSpotForSpecies } from '../adapters/StorageAdapter.js';
+import { getEquippedRod, getUpgradeTier, isSpotUnlocked, rollFishCatch, syncUnlockedSpots } from './Economy.js';
 
 export const PHASE = {
   IDLE: 'IDLE',
@@ -14,16 +17,32 @@ export const PHASE = {
   CAST_FLIGHT: 'CAST_FLIGHT',
   WAITING: 'WAITING',
   NIBBLE: 'NIBBLE',
+  LURE_RETRIEVE: 'LURE_RETRIEVE',
   BITE: 'BITE',
   REELING: 'REELING',
   CATCH_CARD: 'CATCH_CARD',
 };
 
 export class FishingEngine {
-  constructor({ fishList, balance, state, onEvent = () => {}, rng = Math.random }) {
+  constructor({
+    fishList,
+    balance,
+    spots = [],
+    shop = null,
+    state,
+    getWeather = () => ({ id: 'clear', preferredWeightMultiplier: 1 }),
+    isFestivalActiveFn = () => false,
+    onEvent = () => {},
+    rng = Math.random,
+  }) {
     this.fishList = fishList;
     this.balance = balance;
+    this.spots = Array.isArray(spots) ? spots : [];
+    this.spotsMap = new Map(this.spots.map((s) => [s.id, s]));
+    this.shop = shop;
     this.state = state;
+    this.getWeather = getWeather;
+    this.isFestivalActiveFn = isFestivalActiveFn;
     this.onEvent = onEvent;
     this.rng = rng;
 
@@ -42,6 +61,14 @@ export class FishingEngine {
     this.nibbleTimer = 0;
     this.biteWindowDuration = 1.2;
 
+    // Lure technique tracking (Variant B optional, cozy no-snap)
+    this.lureTwitches = 0;
+    this.lureRequiredTwitches = balance.lure?.twitchesRequired || 3;
+    this.lurePulsePhase = 0;
+    this.lureSweetHits = 0;
+    this.lurePosRatio = 0.7;
+    this.lastUsedLure = false;
+
     // Current hooked catch
     this.activeCatch = null;
     this.reelProgress = 0;
@@ -55,7 +82,54 @@ export class FishingEngine {
     this.autoIdleDelay = 1.6;
 
     // Dusk -> Twilight -> Night smooth cycle (0..1)
-    this.cyclePhase = balance.atmosphere.initialCyclePhase ?? 0.12;
+    const activeSpot = this.getActiveSpot();
+    this.cyclePhase =
+      activeSpot?.atmosphere?.initialCyclePhase ?? balance.atmosphere.initialCyclePhase ?? 0.12;
+  }
+
+  getActiveSpot() {
+    const id = this.state?.activeSpotId || DEFAULT_SPOT_ID;
+    return this.spotsMap.get(id) || this.spots[0] || null;
+  }
+
+  setFishingMode(mode) {
+    const clean = mode === 'lure' ? 'lure' : 'float';
+    if (this.state.fishingMode === clean) return clean;
+    this.state.fishingMode = clean;
+    if (this.phase === PHASE.WAITING || this.phase === PHASE.NIBBLE || this.phase === PHASE.LURE_RETRIEVE) {
+      this.resetToIdle();
+    }
+    this.onEvent('modeChanged', { mode: clean });
+    this.onEvent('saveNeeded');
+    return clean;
+  }
+
+  setActiveSpot(spotId) {
+    const spot = this.spotsMap.get(spotId);
+    if (!spot) return false;
+    if (!isSpotUnlocked(spot, this.state)) return false;
+    if (!Array.isArray(this.state.unlockedSpots)) {
+      this.state.unlockedSpots = [DEFAULT_SPOT_ID];
+    }
+    if (!this.state.unlockedSpots.includes(spotId)) {
+      this.state.unlockedSpots.push(spotId);
+    }
+    this.state.activeSpotId = spotId;
+    if (typeof spot.atmosphere?.initialCyclePhase === 'number') {
+      this.cyclePhase = spot.atmosphere.initialCyclePhase;
+    }
+    this.resetToIdle();
+    this.onEvent('spotChanged', { spotId, spot });
+    this.onEvent('saveNeeded');
+    return true;
+  }
+
+  checkSpotUnlocks() {
+    const newly = syncUnlockedSpots(this.spots, this.state);
+    for (const spotId of newly) {
+      this.onEvent('spotUnlocked', { spotId, spot: this.spotsMap.get(spotId) });
+    }
+    return newly;
   }
 
   setStateReference(newState) {
@@ -72,6 +146,10 @@ export class FishingEngine {
     this.reelTension = 0;
     this.isHoldingInput = false;
     this.isAutoCastRun = false;
+    this.lureTwitches = 0;
+    this.lureSweetHits = 0;
+    this.lurePulsePhase = 0;
+    this.lastUsedLure = false;
     this.autoIdleDelay = 1.8;
     this.onEvent('phaseChanged', { phase: this.phase });
   }
@@ -91,7 +169,6 @@ export class FishingEngine {
     return this.state.autoFishEnabled;
   }
 
-  // Player presses down on Cast/Water/Action button
   pointerDown() {
     this.isHoldingInput = true;
 
@@ -105,6 +182,11 @@ export class FishingEngine {
       return;
     }
 
+    if (this.phase === PHASE.LURE_RETRIEVE) {
+      this._twitchLure();
+      return;
+    }
+
     if (this.phase === PHASE.BITE) {
       this.isAutoCastRun = false;
       this._hookFish(false);
@@ -112,12 +194,10 @@ export class FishingEngine {
     }
 
     if (this.phase === PHASE.WAITING || this.phase === PHASE.NIBBLE) {
-      // Gentle UX: tapping early during wait does not punish; if it was an auto-cast, just ignore
       return;
     }
   }
 
-  // Player releases Cast/Action button
   pointerUp() {
     this.isHoldingInput = false;
 
@@ -133,7 +213,9 @@ export class FishingEngine {
 
     this.lastSweetCast = isSweet;
     this.isAutoCastRun = isAuto;
+    this.lastUsedLure = !isAuto && this.state.fishingMode === 'lure';
     this.castTargetRatio = 0.34 + power * 0.52;
+    this.lurePosRatio = this.castTargetRatio;
     this.state.stats.totalCasts += 1;
     if (isSweet) {
       this.state.stats.sweetCasts += 1;
@@ -141,22 +223,54 @@ export class FishingEngine {
 
     this.phase = PHASE.CAST_FLIGHT;
     this.phaseTime = 0;
-    this.onEvent('cast', { power, isSweet, isAuto });
+    this.onEvent('cast', { power, isSweet, isAuto, mode: this.lastUsedLure ? 'lure' : 'float' });
     this.onEvent('phaseChanged', { phase: this.phase });
     this.onEvent('saveNeeded');
   }
 
+  _rollActiveCatch(lureMode = false) {
+    const activeSpot = this.getActiveSpot();
+    const weather = this.getWeather ? this.getWeather() : { id: 'clear', preferredWeightMultiplier: 1 };
+    const festivalActive = Boolean(this.isFestivalActiveFn && this.isFestivalActiveFn());
+    return rollFishCatch(this.fishList, this.balance, this.state, {
+      sweetCast: this.lastSweetCast || this.lureSweetHits >= 2,
+      spot: activeSpot,
+      weather,
+      shop: this.shop,
+      lureMode,
+      festivalActive,
+      fotdSpeciesId: this.state?.daily?.fotdSpeciesId || '',
+      rng: this.rng,
+    });
+  }
+
   _enterWaiting() {
+    if (this.lastUsedLure && !this.isAutoCastRun) {
+      // Enter Variant B cozy Lure Cast & Retrieve phase
+      this.lureTwitches = 0;
+      this.lureSweetHits = 0;
+      this.lureRequiredTwitches = this.balance.lure?.twitchesRequired || 3;
+      this.lurePulsePhase = 0;
+      this.lurePosRatio = this.castTargetRatio;
+      this.phase = PHASE.LURE_RETRIEVE;
+      this.phaseTime = 0;
+      this.onEvent('bobberLanded', { targetRatio: this.castTargetRatio, mode: 'lure' });
+      this.onEvent('phaseChanged', { phase: this.phase });
+      return;
+    }
+
     const w = this.balance.waiting;
     const rodTier = getUpgradeTier(this.balance, 'rod', this.state.upgrades.rod);
+    const eqRod = getEquippedRod(this.shop, this.state);
+    const activeSpot = this.getActiveSpot();
+    const spotWaitMult = activeSpot?.gameplayModifiers?.waitMultiplier || 1;
 
     let waitMs = w.baseWaitMinMs + this.rng() * (w.baseWaitMaxMs - w.baseWaitMinMs);
-    waitMs *= rodTier.waitMultiplier;
+    waitMs *= rodTier.waitMultiplier * (eqRod.waitMultiplier || 1) * spotWaitMult;
     if (this.lastSweetCast) {
       waitMs *= this.balance.casting.sweetZoneWaitMultiplier;
     }
     if (this.isAutoCastRun) {
-      // Active auto-fish intentionally runs ~45% slower than manual play
       waitMs *= 1.85 / rodTier.autoMultiplier;
     }
 
@@ -164,16 +278,35 @@ export class FishingEngine {
     this.nibblesRemaining =
       w.nibbleCountMin + Math.floor(this.rng() * (w.nibbleCountMax - w.nibbleCountMin + 1));
 
-    // Pre-roll the fish so the pier companion cat can react excitedly when Rare/Legendary bites!
-    this.activeCatch = rollFishCatch(this.fishList, this.balance, this.state, {
-      sweetCast: this.lastSweetCast,
-      rng: this.rng,
-    });
+    this.activeCatch = this._rollActiveCatch(false);
 
     this.phase = PHASE.WAITING;
     this.phaseTime = 0;
-    this.onEvent('bobberLanded', { targetRatio: this.castTargetRatio });
+    this.onEvent('bobberLanded', { targetRatio: this.castTargetRatio, mode: 'float' });
     this.onEvent('phaseChanged', { phase: this.phase });
+  }
+
+  _twitchLure() {
+    const cfg = this.balance.lure || {};
+    const min = cfg.sweetPulseMin ?? 0.42;
+    const max = cfg.sweetPulseMax ?? 0.86;
+    const isSweet = this.lurePulsePhase >= min && this.lurePulsePhase <= max;
+
+    this.lureTwitches += 1;
+    if (isSweet) this.lureSweetHits += 1;
+    this.lurePosRatio = Math.max(0.2, this.lurePosRatio - 0.14);
+    this.castTargetRatio = this.lurePosRatio;
+    this.onEvent('lureTwitch', {
+      targetRatio: this.lurePosRatio,
+      twitches: this.lureTwitches,
+      required: this.lureRequiredTwitches,
+      isSweet,
+    });
+
+    if (this.lureTwitches >= this.lureRequiredTwitches) {
+      this.activeCatch = this._rollActiveCatch(true);
+      this._triggerBite();
+    }
   }
 
   _triggerNibble() {
@@ -190,7 +323,8 @@ export class FishingEngine {
   _triggerBite() {
     const w = this.balance.waiting;
     const rodTier = getUpgradeTier(this.balance, 'rod', this.state.upgrades.rod);
-    this.biteWindowDuration = (w.biteWindowBaseMs + rodTier.biteBonusMs) / 1000;
+    const eqRod = getEquippedRod(this.shop, this.state);
+    this.biteWindowDuration = (w.biteWindowBaseMs + rodTier.biteBonusMs + (eqRod.biteWindowBonusMs || 0)) / 1000;
     this.phase = PHASE.BITE;
     this.phaseTime = 0;
     const rarity = this.activeCatch?.species?.rarity || 'common';
@@ -209,7 +343,6 @@ export class FishingEngine {
     this.reelTickAccum = 0;
 
     if (this.isAutoCastRun) {
-      // Auto-Fish always uses smooth time-based reeling (seconds), even for Rare/Legendary
       if (rarity === 'common') {
         this.reelTarget = r.commonDurationMs / 1000;
       } else if (rarity === 'uncommon') {
@@ -242,6 +375,14 @@ export class FishingEngine {
 
     const prevCaught = this.state.stats.totalCaught;
     this.state.stats.totalCaught += 1;
+    if (caught.weatherId === 'rain') this.state.stats.rainCatches = (this.state.stats.rainCatches || 0) + 1;
+    if (caught.weatherId === 'mist') this.state.stats.mistCatches = (this.state.stats.mistCatches || 0) + 1;
+    if (caught.lureMode) this.state.stats.lureCatches = (this.state.stats.lureCatches || 0) + 1;
+    if (caught.festivalActive) this.state.stats.festivalCatches = (this.state.stats.festivalCatches || 0) + 1;
+    if (caught.isFotd) {
+      this.state.stats.fotdCatches = (this.state.stats.fotdCatches || 0) + 1;
+      if (this.state.daily) this.state.daily.fotdCaughtToday = true;
+    }
 
     const existing = this.state.collection[caught.species.id];
     if (!existing) {
@@ -258,14 +399,12 @@ export class FishingEngine {
       }
     }
 
-    // Check Auto-Fish unlock milestone
     const unlockReq = this.balance.autoFish.unlockCatchesRequired;
     if (prevCaught < unlockReq && this.state.stats.totalCaught >= unlockReq) {
       this.onEvent('autoUnlocked');
     }
 
     if (this.isAutoCastRun) {
-      // Auto-Fish: automatically hang lantern for brand-new species, sell duplicates
       if (caught.isFirstEver) {
         this.resolveCatch('keep', true);
       } else {
@@ -291,6 +430,7 @@ export class FishingEngine {
     const entry = this.state.collection[caught.species.id];
     let hungNewLantern = false;
     let coinsDelta = 0;
+    let oilDelta = caught.oilBonus || 0;
 
     if (action === 'keep') {
       if (entry && !entry.kept) {
@@ -298,11 +438,21 @@ export class FishingEngine {
         if (!this.state.lanternOrder.includes(caught.species.id)) {
           this.state.lanternOrder.push(caught.species.id);
         }
+        const spotId = caught.species.spotId || caught.spotId || inferSpotForSpecies(caught.species.id);
+        if (!this.state.lanternOrderBySpot) {
+          this.state.lanternOrderBySpot = { harbor_pier: [], misty_lotus_cove: [], rainy_night_harbor: [] };
+        }
+        if (!Array.isArray(this.state.lanternOrderBySpot[spotId])) {
+          this.state.lanternOrderBySpot[spotId] = [];
+        }
+        if (!this.state.lanternOrderBySpot[spotId].includes(caught.species.id)) {
+          this.state.lanternOrderBySpot[spotId].push(caught.species.id);
+        }
         hungNewLantern = true;
         coinsDelta = caught.discoveryBonus;
+        oilDelta += caught.discoveryOil || 0;
       }
     } else {
-      // sell
       this.state.stats.totalSold += 1;
       coinsDelta = caught.sellCoins;
     }
@@ -311,12 +461,18 @@ export class FishingEngine {
       this.state.coins += coinsDelta;
       this.state.stats.totalCoinsEarned += coinsDelta;
     }
+    if (oilDelta > 0) {
+      this.state.lanternOil = (this.state.lanternOil || 0) + oilDelta;
+    }
+
+    this.checkSpotUnlocks();
 
     this.onEvent('catchResolved', {
       action,
       caught,
       hungNewLantern,
       coinsDelta,
+      oilDelta,
       silentAuto,
     });
     this.onEvent('saveNeeded');
@@ -337,8 +493,9 @@ export class FishingEngine {
     const clampedDt = Math.min(0.1, Math.max(0, dt));
     this.phaseTime += clampedDt;
 
-    // Advance dusk -> twilight -> night atmosphere loop
-    const cycleSec = this.balance.atmosphere.dayCycleDurationSec || 420;
+    const activeSpot = this.getActiveSpot();
+    const cycleSec =
+      activeSpot?.atmosphere?.dayCycleDurationSec || this.balance.atmosphere.dayCycleDurationSec || 420;
     this.cyclePhase = (this.cyclePhase + clampedDt / cycleSec) % 1;
 
     switch (this.phase) {
@@ -369,6 +526,21 @@ export class FishingEngine {
         const flightSec = this.balance.casting.flightDurationMs / 1000;
         if (this.phaseTime >= flightSec) {
           this._enterWaiting();
+        }
+        break;
+      }
+
+      case PHASE.LURE_RETRIEVE: {
+        const cfg = this.balance.lure || {};
+        const cycle = cfg.pulseCycleSec || 1.45;
+        this.lurePulsePhase = (this.lurePulsePhase + clampedDt / cycle) % 1;
+        // Cozy no-penalty wind-in if player stops tapping
+        if (this.phaseTime >= (cfg.maxRetrieveSec || 9.5)) {
+          this.activeCatch = null;
+          this.phase = PHASE.IDLE;
+          this.phaseTime = 0;
+          this.onEvent('lureReturned');
+          this.onEvent('phaseChanged', { phase: this.phase });
         }
         break;
       }
@@ -424,7 +596,6 @@ export class FishingEngine {
         }
 
         if (this.isAutoCastRun || rarity === 'common' || rarity === 'uncommon') {
-          // Variant A Ultra-Chill: Common & Uncommon smoothly glide in (no line snap!)
           const speedBoost = this.isHoldingInput && !this.isAutoCastRun ? 1.35 : 1.0;
           const autoSlow = this.isAutoCastRun ? 0.65 : 1.0;
           this.reelProgress += clampedDt * speedBoost * lineTier.reelSpeedMultiplier * autoSlow;
@@ -432,7 +603,6 @@ export class FishingEngine {
             this._completeCatch();
           }
         } else {
-          // Variant A gentle tension bar for Rare & Legendary (4-6 seconds rhythm)
           const progressGain =
             rarity === 'legendary' ? r.legendaryProgressPerSecHold : r.rareProgressPerSecHold;
           const tensionGain =
@@ -446,7 +616,6 @@ export class FishingEngine {
             this.reelTension = Math.max(0, this.reelTension - r.tensionCoolPerSec * clampedDt);
           }
 
-          // Variant A: never snaps angrily — over-tension just causes a gentle slip & cooldown
           if (this.reelTension >= r.tensionOverloadThreshold) {
             if (r.allowLineSnap) {
               this.activeCatch = null;

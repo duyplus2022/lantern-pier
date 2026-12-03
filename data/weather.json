@@ -1,0 +1,58 @@
+[
+  {
+    "id": "clear",
+    "icon": "✨",
+    "durationMinSec": 180,
+    "durationMaxSec": 260,
+    "baseWeight": 1.0,
+    "preferredWeightMultiplier": 1.0,
+    "lanternGlowBoost": 1.0,
+    "rainDensity": 0,
+    "mistOpacity": 0.0,
+    "swayMultiplier": 1.0,
+    "audioRainGain": 0.0,
+    "audioBreezeGain": 0.15
+  },
+  {
+    "id": "breeze",
+    "icon": "🍃",
+    "durationMinSec": 160,
+    "durationMaxSec": 240,
+    "baseWeight": 0.95,
+    "preferredWeightMultiplier": 1.75,
+    "lanternGlowBoost": 1.05,
+    "rainDensity": 0,
+    "mistOpacity": 0.04,
+    "swayMultiplier": 1.65,
+    "audioRainGain": 0.0,
+    "audioBreezeGain": 0.45
+  },
+  {
+    "id": "mist",
+    "icon": "🌫️",
+    "durationMinSec": 170,
+    "durationMaxSec": 250,
+    "baseWeight": 0.85,
+    "preferredWeightMultiplier": 1.85,
+    "lanternGlowBoost": 1.18,
+    "rainDensity": 0,
+    "mistOpacity": 0.22,
+    "swayMultiplier": 0.9,
+    "audioRainGain": 0.05,
+    "audioBreezeGain": 0.2
+  },
+  {
+    "id": "rain",
+    "icon": "🌧️",
+    "durationMinSec": 160,
+    "durationMaxSec": 240,
+    "baseWeight": 0.85,
+    "preferredWeightMultiplier": 1.9,
+    "lanternGlowBoost": 1.28,
+    "rainDensity": 42,
+    "mistOpacity": 0.1,
+    "swayMultiplier": 1.25,
+    "audioRainGain": 0.36,
+    "audioBreezeGain": 0.25
+  }
+]

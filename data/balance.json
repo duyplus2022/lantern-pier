@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.3.0",
   "variant": "A_ULTRA_CHILL",
   "casting": {
     "chargeCycleMs": 1500,
@@ -37,6 +37,17 @@
     "lineTensionReductionPerLevel": 0.08,
     "lineSpeedBonusPerLevel": 0.09
   },
+  "lure": {
+    "twitchesRequired": 3,
+    "maxRetrieveSec": 9.5,
+    "sweetPulseMin": 0.42,
+    "sweetPulseMax": 0.86,
+    "pulseCycleSec": 1.45,
+    "rareWeightBonus": 1.18,
+    "fotdWeightBonus": 1.35,
+    "sizeBonus": 0.08,
+    "allowLineSnap": false
+  },
   "rarityWeights": {
     "common": 68,
     "uncommon": 22,
@@ -47,7 +58,10 @@
     "discoveryBonusMultiplier": 0.6,
     "recordSizeBonusMultiplier": 0.25,
     "sizeCoinScaleMin": 0.85,
-    "sizeCoinScaleMax": 1.35
+    "sizeCoinScaleMax": 1.35,
+    "fotdCoinMultiplier": 1.4,
+    "fotdLanternOilBonus": 2,
+    "lanternDiscoveryOilBonus": 1
   },
   "autoFish": {
     "unlockCatchesRequired": 5,
@@ -56,6 +70,40 @@
     "offlineMinAwaySec": 60,
     "offlineMaxCapSec": 28800,
     "offlineEfficiencyFactor": 0.68
+  },
+  "focusTimer": {
+    "presetsMin": [25, 50],
+    "catchIntervalSec": 24,
+    "completionBonusOil": 3,
+    "completionBonusCoinsPerMin": 3
+  },
+  "daily": {
+    "questsPerDay": 3,
+    "allowStreakPenalty": false,
+    "fotdWeightBoost": 1.6,
+    "checkInRewardCoins": 35,
+    "checkInRewardOil": 2,
+    "returnMilestones": [3, 7, 14, 30]
+  },
+  "share": {
+    "gameUrl": "https://lanternpier.eu.cc"
+  },
+  "anonymousRetention": {
+    "enabledByDefault": true,
+    "endpointUrl": "",
+    "schema": "lp_anon_v3_1",
+    "appVersion": "0.3.1-dev"
+  },
+  "festival": {
+    "rareWeightMultiplier": 1.16,
+    "legendaryWeightMultiplier": 1.15,
+    "bonusOilOnFotd": 1,
+    "skyLanternCount": 14,
+    "seasonalWindows": [
+      { "name": "lunar_new_year_lanterns", "startMonth": 1, "startDay": 20, "endMonth": 2, "endDay": 24 },
+      { "name": "mid_autumn_lanterns", "startMonth": 9, "startDay": 10, "endMonth": 10, "endDay": 15 },
+      { "name": "winter_solstice_glow", "startMonth": 12, "startDay": 15, "endMonth": 12, "endDay": 31 }
+    ]
   },
   "atmosphere": {
     "dayCycleDurationSec": 420,

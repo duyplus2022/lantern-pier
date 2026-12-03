@@ -1,7 +1,7 @@
 {
   "name": "Lantern Pier — Cozy Idle Fishing",
   "short_name": "Lantern Pier",
-  "description": "Ultra-chill cozy idle fishing game. Cast into dusk waters, light 15 lanterns on your pier, and capture your glowing postcard.",
+  "description": "Ultra-chill cozy idle fishing game. Cast across 3 peaceful docks, light 45 lanterns, decorate your pier, and capture offline postcards.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "any",

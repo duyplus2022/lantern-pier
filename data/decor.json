@@ -1,0 +1,27 @@
+{
+  "cosmeticOnly": true,
+  "props": [
+    { "id": "wooden_bench", "costCoins": 120, "costOil": 3, "icon": "🛋️" },
+    { "id": "tea_table", "costCoins": 180, "costOil": 5, "icon": "🍵" },
+    { "id": "flower_pot", "costCoins": 140, "costOil": 4, "icon": "🌸" },
+    { "id": "fairy_string_lights", "costCoins": 260, "costOil": 7, "icon": "✨" },
+    { "id": "festival_banner", "costCoins": 220, "costOil": 6, "icon": "🎏" },
+    { "id": "wind_chime", "costCoins": 0, "costOil": 0, "milestoneDays": 7, "icon": "🎐" },
+    { "id": "shrine_lantern", "costCoins": 0, "costOil": 0, "milestoneDays": 30, "icon": "🏯" }
+  ],
+  "strings": [
+    { "id": "warm_amber", "costCoins": 0, "costOil": 0, "cordColor": "rgba(35, 28, 38, 0.78)", "sparkColor": "#FFB454" },
+    { "id": "lotus_blossom", "costCoins": 160, "costOil": 4, "cordColor": "rgba(92, 48, 72, 0.85)", "sparkColor": "#F9A8D4" },
+    { "id": "harbor_teal", "costCoins": 180, "costOil": 5, "cordColor": "rgba(28, 74, 88, 0.85)", "sparkColor": "#5EEAD4" },
+    { "id": "jade_moon", "costCoins": 220, "costOil": 6, "cordColor": "rgba(34, 82, 62, 0.85)", "sparkColor": "#86EFAC" },
+    { "id": "dawn_peach", "costCoins": 0, "costOil": 0, "milestoneDays": 3, "cordColor": "rgba(92, 54, 46, 0.85)", "sparkColor": "#FDBA74" },
+    { "id": "starlight_indigo", "costCoins": 0, "costOil": 0, "milestoneDays": 14, "cordColor": "rgba(44, 52, 102, 0.88)", "sparkColor": "#A5B4FC" }
+  ],
+  "cats": [
+    { "id": "spot_default", "costCoins": 0, "costOil": 0 },
+    { "id": "tuxedo", "costCoins": 110, "costOil": 3 },
+    { "id": "calico", "costCoins": 150, "costOil": 4 },
+    { "id": "ginger", "costCoins": 180, "costOil": 5 },
+    { "id": "moon_white", "costCoins": 240, "costOil": 6 }
+  ]
+}
