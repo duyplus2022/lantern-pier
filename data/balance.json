@@ -72,7 +72,10 @@
     "offlineEfficiencyFactor": 0.68
   },
   "focusTimer": {
-    "presetsMin": [25, 50],
+    "presetsMin": [
+      25,
+      50
+    ],
     "catchIntervalSec": 24,
     "completionBonusOil": 3,
     "completionBonusCoinsPerMin": 3
@@ -83,14 +86,19 @@
     "fotdWeightBoost": 1.6,
     "checkInRewardCoins": 35,
     "checkInRewardOil": 2,
-    "returnMilestones": [3, 7, 14, 30]
+    "returnMilestones": [
+      3,
+      7,
+      14,
+      30
+    ]
   },
   "share": {
     "gameUrl": "https://lanternpier.eu.cc"
   },
   "anonymousRetention": {
     "enabledByDefault": true,
-    "endpointUrl": "",
+    "endpointUrl": "https://script.google.com/macros/s/AKfycbyMQWrbXDNRrYJWnhWOr5iahEgZDK-TblBB9L6sqN9eqt371D9g8fRJjiPj-tV0CFpMzg/exec",
     "schema": "lp_anon_v3_1",
     "appVersion": "0.3.1-dev"
   },
@@ -100,9 +108,27 @@
     "bonusOilOnFotd": 1,
     "skyLanternCount": 14,
     "seasonalWindows": [
-      { "name": "lunar_new_year_lanterns", "startMonth": 1, "startDay": 20, "endMonth": 2, "endDay": 24 },
-      { "name": "mid_autumn_lanterns", "startMonth": 9, "startDay": 10, "endMonth": 10, "endDay": 15 },
-      { "name": "winter_solstice_glow", "startMonth": 12, "startDay": 15, "endMonth": 12, "endDay": 31 }
+      {
+        "name": "lunar_new_year_lanterns",
+        "startMonth": 1,
+        "startDay": 20,
+        "endMonth": 2,
+        "endDay": 24
+      },
+      {
+        "name": "mid_autumn_lanterns",
+        "startMonth": 9,
+        "startDay": 10,
+        "endMonth": 10,
+        "endDay": 15
+      },
+      {
+        "name": "winter_solstice_glow",
+        "startMonth": 12,
+        "startDay": 15,
+        "endMonth": 12,
+        "endDay": 31
+      }
     ]
   },
   "atmosphere": {
@@ -111,25 +137,120 @@
   },
   "upgrades": {
     "rod": [
-      { "level": 1, "cost": 0, "waitMultiplier": 1.0, "autoMultiplier": 1.0, "biteBonusMs": 0 },
-      { "level": 2, "cost": 120, "waitMultiplier": 0.92, "autoMultiplier": 1.12, "biteBonusMs": 80 },
-      { "level": 3, "cost": 320, "waitMultiplier": 0.84, "autoMultiplier": 1.25, "biteBonusMs": 160 },
-      { "level": 4, "cost": 720, "waitMultiplier": 0.76, "autoMultiplier": 1.40, "biteBonusMs": 240 },
-      { "level": 5, "cost": 1450, "waitMultiplier": 0.68, "autoMultiplier": 1.58, "biteBonusMs": 320 }
+      {
+        "level": 1,
+        "cost": 0,
+        "waitMultiplier": 1.0,
+        "autoMultiplier": 1.0,
+        "biteBonusMs": 0
+      },
+      {
+        "level": 2,
+        "cost": 120,
+        "waitMultiplier": 0.92,
+        "autoMultiplier": 1.12,
+        "biteBonusMs": 80
+      },
+      {
+        "level": 3,
+        "cost": 320,
+        "waitMultiplier": 0.84,
+        "autoMultiplier": 1.25,
+        "biteBonusMs": 160
+      },
+      {
+        "level": 4,
+        "cost": 720,
+        "waitMultiplier": 0.76,
+        "autoMultiplier": 1.4,
+        "biteBonusMs": 240
+      },
+      {
+        "level": 5,
+        "cost": 1450,
+        "waitMultiplier": 0.68,
+        "autoMultiplier": 1.58,
+        "biteBonusMs": 320
+      }
     ],
     "line": [
-      { "level": 1, "cost": 0, "tensionMultiplier": 1.0, "reelSpeedMultiplier": 1.0, "sizeBonus": 0.0 },
-      { "level": 2, "cost": 140, "tensionMultiplier": 0.90, "reelSpeedMultiplier": 1.10, "sizeBonus": 0.05 },
-      { "level": 3, "cost": 360, "tensionMultiplier": 0.80, "reelSpeedMultiplier": 1.22, "sizeBonus": 0.10 },
-      { "level": 4, "cost": 800, "tensionMultiplier": 0.70, "reelSpeedMultiplier": 1.35, "sizeBonus": 0.16 },
-      { "level": 5, "cost": 1600, "tensionMultiplier": 0.60, "reelSpeedMultiplier": 1.50, "sizeBonus": 0.24 }
+      {
+        "level": 1,
+        "cost": 0,
+        "tensionMultiplier": 1.0,
+        "reelSpeedMultiplier": 1.0,
+        "sizeBonus": 0.0
+      },
+      {
+        "level": 2,
+        "cost": 140,
+        "tensionMultiplier": 0.9,
+        "reelSpeedMultiplier": 1.1,
+        "sizeBonus": 0.05
+      },
+      {
+        "level": 3,
+        "cost": 360,
+        "tensionMultiplier": 0.8,
+        "reelSpeedMultiplier": 1.22,
+        "sizeBonus": 0.1
+      },
+      {
+        "level": 4,
+        "cost": 800,
+        "tensionMultiplier": 0.7,
+        "reelSpeedMultiplier": 1.35,
+        "sizeBonus": 0.16
+      },
+      {
+        "level": 5,
+        "cost": 1600,
+        "tensionMultiplier": 0.6,
+        "reelSpeedMultiplier": 1.5,
+        "sizeBonus": 0.24
+      }
     ],
     "bait": [
-      { "level": 1, "cost": 0, "uncommonBoost": 1.0, "rareBoost": 1.0, "legendaryBoost": 1.0, "coinMultiplier": 1.0 },
-      { "level": 2, "cost": 260, "uncommonBoost": 1.18, "rareBoost": 1.35, "legendaryBoost": 1.25, "coinMultiplier": 1.12 },
-      { "level": 3, "cost": 680, "uncommonBoost": 1.30, "rareBoost": 1.70, "legendaryBoost": 1.65, "coinMultiplier": 1.26 },
-      { "level": 4, "cost": 1450, "uncommonBoost": 1.38, "rareBoost": 2.05, "legendaryBoost": 2.25, "coinMultiplier": 1.42 },
-      { "level": 5, "cost": 2800, "uncommonBoost": 1.46, "rareBoost": 2.45, "legendaryBoost": 3.00, "coinMultiplier": 1.62 }
+      {
+        "level": 1,
+        "cost": 0,
+        "uncommonBoost": 1.0,
+        "rareBoost": 1.0,
+        "legendaryBoost": 1.0,
+        "coinMultiplier": 1.0
+      },
+      {
+        "level": 2,
+        "cost": 260,
+        "uncommonBoost": 1.18,
+        "rareBoost": 1.35,
+        "legendaryBoost": 1.25,
+        "coinMultiplier": 1.12
+      },
+      {
+        "level": 3,
+        "cost": 680,
+        "uncommonBoost": 1.3,
+        "rareBoost": 1.7,
+        "legendaryBoost": 1.65,
+        "coinMultiplier": 1.26
+      },
+      {
+        "level": 4,
+        "cost": 1450,
+        "uncommonBoost": 1.38,
+        "rareBoost": 2.05,
+        "legendaryBoost": 2.25,
+        "coinMultiplier": 1.42
+      },
+      {
+        "level": 5,
+        "cost": 2800,
+        "uncommonBoost": 1.46,
+        "rareBoost": 2.45,
+        "legendaryBoost": 3.0,
+        "coinMultiplier": 1.62
+      }
     ]
   }
 }
