@@ -110,6 +110,7 @@ export class PierRenderer {
     }));
 
     this._ripples = [];
+    this.qualityDprCap = 2;
     this._rainSplashTimer = 0;
     this._catExciteTimer = 0;
     this._catJumpPhase = 0;
@@ -118,8 +119,10 @@ export class PierRenderer {
 
   resize(reduceEffects = false) {
     const rect = this.canvas.getBoundingClientRect();
-    const dprCap = reduceEffects ? 1.5 : 2;
-    this.dpr = Math.min(dprCap, window.devicePixelRatio || 1);
+    const baseCap = reduceEffects ? 1.5 : 2;
+    // qualityDprCap is lowered at runtime by the adaptive quality governor in main.js on slow devices
+    const dprCap = Math.min(baseCap, this.qualityDprCap || 2);
+    this.dpr = Math.max(1, Math.min(dprCap, window.devicePixelRatio || 1));
     this.width = Math.max(320, Math.round(rect.width));
     this.height = Math.max(280, Math.round(rect.height));
     this.canvas.width = Math.round(this.width * this.dpr);
@@ -807,7 +810,7 @@ export class PierRenderer {
       ctx.fillText(watermarkText || `LANTERN PIER  •  ${litCount}/15 LANTERNS`, w / 2, h - barH * 0.55);
       ctx.fillStyle = 'rgba(255, 180, 84, 0.85)';
       ctx.font = `500 ${Math.round(Math.max(12, w * 0.017))}px system-ui, -apple-system, sans-serif`;
-      ctx.fillText('lanternpier.eu.cc', w / 2, h - barH * 0.22);
+      ctx.fillText(this.brandLine || 'lanternpier.eu.cc', w / 2, h - barH * 0.22);
       ctx.textAlign = 'left';
     }
   }
@@ -1510,6 +1513,10 @@ export class PierRenderer {
     ctx.restore();
   }
 
+  hasActiveEffects() {
+    return this._ripples.length > 0 || this._catExciteTimer > 0 || this._newLanternFlash > 0;
+  }
+
   render(dt, engine, state, { weather = null, festivalActive = false } = {}) {
     const clampedDt = Math.min(0.1, Math.max(0, dt));
     this.time += clampedDt;
@@ -1674,7 +1681,7 @@ export class PierRenderer {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFE4A3';
     ctx.font = '700 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText(cardMeta.shareLinkLine || 'Play free offline: https://lanternpier.eu.cc', 540, 1286, 760);
+    ctx.fillText(cardMeta.shareLinkLine || 'Lantern Pier', 540, 1286, 760);
     ctx.textAlign = 'left';
     return card;
   }

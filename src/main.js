@@ -17,6 +17,7 @@ import { NoopBillingAdapter } from './adapters/BillingAdapter.js';
 import { WebShareAdapter } from './adapters/ShareAdapter.js';
 import { WakeLockAdapter } from './adapters/WakeLockAdapter.js';
 import { AnonymousRetentionAdapter } from './adapters/AnonymousRetentionAdapter.js';
+import { resolvePortal, portalSafeText, portalBrandLine } from './platform/PortalConfig.js';
 import { I18n } from './i18n/i18n.js';
 import { SoundEngine } from './audio/SoundEngine.js';
 import {
@@ -82,8 +83,10 @@ async function boot() {
   syncReturnMilestones(state);
 
   // V3 Anonymous Day-2 return counter (zero PII, zero IDs, zero network calls until endpoint configured)
+  // Portal presets can switch the network part off entirely (e.g. CrazyGames until policy is confirmed).
+  const portal = resolvePortal();
   const anonRetention = new AnonymousRetentionAdapter({
-    endpointUrl: balance.anonymousRetention?.endpointUrl || '',
+    endpointUrl: portal.anonRetention ? balance.anonymousRetention?.endpointUrl || '' : '',
     appVersion: balance.anonymousRetention?.appVersion || '0.3.1-dev',
   });
   anonRetention.evaluateAndReport({
@@ -138,6 +141,7 @@ async function boot() {
   let resetConfirmArmed = false;
 
   const renderer = new PierRenderer(canvas, fishList, balance, spots, shopData, decorData);
+  renderer.brandLine = portalBrandLine(portal);
   const handleViewportResize = () => renderer.resize(Boolean(state.settings.reduceEffects));
   handleViewportResize();
   window.addEventListener('resize', handleViewportResize);
@@ -210,6 +214,27 @@ async function boot() {
       showToast(i18n.t('toastBadgeUnlocked', { name: i18n.badgeField(b.id, 'name'), oil: b.rewardOil || 0 }));
     }
     return unlocked;
+  }
+
+  /**
+   * SINGLE SOURCE OF TRUTH for the personal Pier Rank shown anywhere in the UI
+   * (Village tab rank card AND exported Pier Card). Badges are synced first so the
+   * score never lags behind unlocked milestones, then the same rank object + the
+   * same localized tier label are reused by every surface.
+   */
+  function getPierRankView() {
+    checkAndNotifyBadges();
+    const vs = computeVillageStats(state, fishList, spots, badgesList);
+    const rk = vs.rank;
+    const title = i18n.rankName(rk.id);
+    const tierLabel = i18n.t('rankTierShort', { tier: rk.tier, total: rk.totalTiers });
+    return {
+      vs,
+      rk,
+      title,
+      tierLabel,
+      cardValue: `${title} \u2022 ${tierLabel}`,
+    };
   }
 
   modalBackdrop.addEventListener('click', (e) => {
@@ -1096,8 +1121,7 @@ async function boot() {
         </div>
       `;
     } else if (tab === 'village') {
-      const vs = computeVillageStats(state, fishList, spots, badgesList);
-      const rk = vs.rank;
+      const { vs, rk } = getPierRankView();
       const playStr = formatPlayHours(vs.totalPlaySec, i18n.lang);
       const biggestStr = vs.biggestFish
         ? `${i18n.fishName(vs.biggestFish.speciesId)} (${vs.biggestFish.cm} cm)`
@@ -1508,7 +1532,7 @@ async function boot() {
       const res = await share.shareOrDownloadPng(
         snapCanvas,
         `lantern-pier-${spotId}-${spotLit}lanterns-${stamp}.png`,
-        i18n.t('snapshotShareText', { spot: spotLabel, lit: spotLit, total: spotTotal }),
+        portalSafeText(i18n.t('snapshotShareText', { spot: spotLabel, lit: spotLit, total: spotTotal }), portal),
       );
       if (res.ok) showToast(i18n.t('toastSnapshotSaved'));
       else if (res.method === 'cancelled') showToast(i18n.t('toastSnapshotCancelled'));
@@ -1521,8 +1545,9 @@ async function boot() {
       const activeSpot = getActiveSpot();
       const spotId = activeSpot?.id || DEFAULT_SPOT_ID;
       const w = weatherSystem.getCurrent();
-      const vs = computeVillageStats(state, fishList, spots, badgesList);
-      const rankTitle = i18n.rankName(vs.rank.id);
+      const rankView = getPierRankView();
+      const vs = rankView.vs;
+      const rankTitle = rankView.title;
       const playStr = formatPlayHours(vs.totalPlaySec, i18n.lang);
       const biggestVal = vs.biggestFish
         ? `${i18n.fishName(vs.biggestFish.speciesId)} (${vs.biggestFish.cm}cm)`
@@ -1531,7 +1556,7 @@ async function boot() {
         title: i18n.t('pierCardTitle'),
         subtitle: `${i18n.spotName(spotId)} • ${i18n.weatherLabel(w.id)}`,
         rankLabel: i18n.t('pierCardRank'),
-        rankValue: `${rankTitle} (Lv.${vs.rank.tier})`,
+        rankValue: rankView.cardValue,
         lanternsLabel: i18n.t('pierCardLanterns'),
         lanternsValue: `${vs.totalLanterns}/${vs.totalSpecies}`,
         visitsLabel: i18n.t('pierCardVisits'),
@@ -1542,7 +1567,7 @@ async function boot() {
         biggestValue: biggestVal,
         seedLabel: i18n.t('pierCardSeed'),
         seedValue: `${state.daily?.challengeSeed || '—'} • ${vs.unlockedBadges}/${vs.totalBadges}`,
-        shareLinkLine: i18n.t('pierCardShareLine'),
+        shareLinkLine: portalSafeText(i18n.t('pierCardShareLine'), portal),
       };
       const cardCanvas = renderer.createPierCardCanvas(engine, state, cardMeta, {
         weather: w,
@@ -1552,12 +1577,12 @@ async function boot() {
       const res = await share.shareOrDownloadPng(
         cardCanvas,
         `lantern-pier-card-${stamp}.png`,
-        i18n.t('pierCardShareMsg', {
+        portalSafeText(i18n.t('pierCardShareMsg', {
           title: cardMeta.title,
           rank: rankTitle,
           lanterns: cardMeta.lanternsValue,
           days: vs.totalVisitDays,
-        }),
+        }), portal),
       );
       if (res.ok) showToast(i18n.t('toastPierCardSaved'));
       else if (res.method === 'cancelled') showToast(i18n.t('toastSnapshotCancelled'));
@@ -1982,7 +2007,49 @@ async function boot() {
   syncDocumentLocale();
   syncHud();
 
-  // Main 60 FPS loop (pauses rendering while backgrounded to save mobile battery)
+  // Main loop with ADAPTIVE FRAME PACING + QUALITY GOVERNOR (mobile performance, [L1210-121300]):
+  //  - 60 FPS only while the player is actively casting/reeling (input-sensitive phases)
+  //  - 30 FPS during calm idle/waiting (cozy scene animates smoothly at half the GPU/CPU cost)
+  //  - 20 FPS while a full modal (journal/shop/settings) covers the pier
+  //  - if a frame's render cost stays high on a weak phone, devicePixelRatio is stepped down 2 -> 1
+  //  Simulation (engine/weather/focus timer) still updates every rAF so gameplay timing is unchanged.
+  const INTERACTIVE_PHASES = new Set([
+    PHASE.CHARGING,
+    PHASE.CAST_FLIGHT,
+    PHASE.NIBBLE,
+    PHASE.LURE_RETRIEVE,
+    PHASE.BITE,
+    PHASE.REELING,
+  ]);
+  const perfStats = {
+    rafFrames: 0,
+    renderedFrames: 0,
+    renderMsTotal: 0,
+    renderMsEma: 0,
+    govSamples: 0,
+    dprDownshifts: 0,
+    targetFps: 60,
+  };
+  let renderDtAccum = 0;
+  let lastRenderAt = -Infinity;
+
+  function pickTargetFps() {
+    if (activeModal && activeModal !== 'catch') return 20;
+    if (INTERACTIVE_PHASES.has(engine.phase) || renderer.hasActiveEffects()) return 60;
+    return 30;
+  }
+
+  function runQualityGovernor(costMs) {
+    perfStats.renderMsEma = perfStats.govSamples === 0 ? costMs : perfStats.renderMsEma * 0.93 + costMs * 0.07;
+    perfStats.govSamples += 1;
+    if (perfStats.govSamples >= 90 && perfStats.renderMsEma > 10 && renderer.qualityDprCap > 1) {
+      renderer.qualityDprCap = Math.max(1, renderer.qualityDprCap - 0.25);
+      renderer.resize(Boolean(state.settings.reduceEffects));
+      perfStats.dprDownshifts += 1;
+      perfStats.govSamples = 0;
+    }
+  }
+
   let lastFrame = performance.now();
   let lastHudPillText = '';
   let lastFocusSec = -1;
@@ -2020,10 +2087,23 @@ async function boot() {
       }
     }
 
-    renderer.render(dt, engine, state, {
-      weather: weatherSystem.getCurrent(),
-      festivalActive: getFestivalStatus().active,
-    });
+    renderDtAccum += dt;
+    perfStats.rafFrames += 1;
+    const targetFps = pickTargetFps();
+    perfStats.targetFps = targetFps;
+    if (now - lastRenderAt >= 1000 / targetFps - 2) {
+      lastRenderAt = now;
+      const t0 = performance.now();
+      renderer.render(renderDtAccum, engine, state, {
+        weather: weatherSystem.getCurrent(),
+        festivalActive: getFestivalStatus().active,
+      });
+      const cost = performance.now() - t0;
+      renderDtAccum = 0;
+      perfStats.renderedFrames += 1;
+      perfStats.renderMsTotal += cost;
+      runQualityGovernor(cost);
+    }
 
     const curPill = formatPhaseWeatherPill();
     if (curPill !== lastHudPillText) {
@@ -2047,6 +2127,18 @@ async function boot() {
     getWakeLock: () => wakeLock.getState(),
     getRetention: () => anonRetention.getDiagnostics(),
     getVillageStats: () => computeVillageStats(state, fishList, spots, badgesList),
+    getPerf: () => ({ ...perfStats, dpr: renderer.dpr, qualityDprCap: renderer.qualityDprCap }),
+    getPortal: () => ({ ...portal }),
+    resetPerf: () => {
+      perfStats.rafFrames = 0;
+      perfStats.renderedFrames = 0;
+      perfStats.renderMsTotal = 0;
+      return true;
+    },
+    getPierRankView: () => {
+      const v = getPierRankView();
+      return { id: v.rk.id, tier: v.rk.tier, totalTiers: v.rk.totalTiers, score: v.rk.score, title: v.title, tierLabel: v.tierLabel, cardValue: v.cardValue };
+    },
     getStateSummary: () => ({
       coins: state.coins,
       lanternOil: state.lanternOil,
@@ -2062,6 +2154,7 @@ async function boot() {
   };
 
   if (
+    portal.serviceWorker &&
     'serviceWorker' in navigator &&
     (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
   ) {

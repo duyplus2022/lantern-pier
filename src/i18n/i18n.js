@@ -162,6 +162,7 @@ export const STRINGS = {
 
     villageRankHeading: 'Personal Pier Rank (Offline)',
     villageRankTier: 'Tier {tier}/{total} • Score {score}',
+    rankTierShort: 'Tier {tier}/{total}',
     villageRankNext: 'Next: {next} ({score}/{target})',
     villageRankMax: 'Highest Pier Rank Reached!',
     villageStatsHeading: 'Personal Fishing Village Stats',
@@ -601,6 +602,7 @@ export const STRINGS = {
 
     villageRankHeading: 'Hạng Bến Cá Nhân (Offline)',
     villageRankTier: 'Bậc {tier}/{total} • Điểm {score}',
+    rankTierShort: 'Bậc {tier}/{total}',
     villageRankNext: 'Kế tiếp: {next} ({score}/{target})',
     villageRankMax: 'Đã đạt Hạng Bến cao nhất!',
     villageStatsHeading: 'Thống Kê Làng Chài Cá Nhân',

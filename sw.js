@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lantern-pier-v0.3-dev-r2';
+const CACHE_NAME = 'lantern-pier-v0.3.1-r1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   './src/adapters/ShareAdapter.js',
   './src/adapters/WakeLockAdapter.js',
   './src/adapters/AnonymousRetentionAdapter.js',
+  './src/platform/PortalConfig.js',
   './src/i18n/i18n.js',
   './src/audio/SoundEngine.js',
   './src/core/Economy.js',
