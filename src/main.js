@@ -1496,6 +1496,29 @@ async function boot() {
 
   function renderCardsModal() {
     openModal('cards');
+    const shareUrl = portal.externalLinks ? 'https://lanternpier.eu.cc' : '';
+    const rankPreview = getPierRankView();
+    const quickMsg = portalSafeText(
+      i18n.t('pierCardShareMsg', {
+        title: i18n.t('pierCardTitle'),
+        rank: rankPreview.title,
+        lanterns: `${rankPreview.vs.totalLanterns}/${rankPreview.vs.totalSpecies}`,
+        days: rankPreview.vs.totalVisitDays,
+      }),
+      portal,
+    );
+    const socialUrls = shareUrl ? share.buildSocialShareUrls(quickMsg, shareUrl) : null;
+    const quickShareHtml = socialUrls
+      ? `
+      <div class="info-box" id="quick-share-box" style="background:rgba(15,23,42,0.35);border-color:rgba(251,191,36,0.35)">
+        <p class="modal-sub" style="margin:0 0 8px"><strong>${i18n.t('cardQuickShareTitle')}</strong> — ${i18n.t('cardQuickShareDesc')}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-outline" id="btn-copy-share-link" type="button">🔗 ${i18n.t('cardBtnCopyLink')}</button>
+          <a class="btn-outline" id="btn-share-facebook" href="${socialUrls.facebook}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">📘 ${i18n.t('cardBtnShareFb')}</a>
+          <a class="btn-outline" id="btn-share-x" href="${socialUrls.x}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">𝕏 ${i18n.t('cardBtnShareX')}</a>
+        </div>
+      </div>`
+      : '';
     modalCard.innerHTML = `
       <div class="modal-header">
         <div>
@@ -1512,8 +1535,18 @@ async function boot() {
         <p class="modal-sub" style="margin:0 0 8px">${i18n.t('cardPierCardDesc')}</p>
         <button class="btn-outline" id="btn-export-pier-card" type="button">🃏 ${i18n.t('cardBtnPierCard')}</button>
       </div>
+      ${quickShareHtml}
     `;
     document.getElementById('modal-close').addEventListener('click', closeModal);
+
+    const copyLinkBtn = document.getElementById('btn-copy-share-link');
+    if (copyLinkBtn && shareUrl) {
+      copyLinkBtn.addEventListener('click', async () => {
+        sound.unlock();
+        const res = await share.copyShareLink(shareUrl, quickMsg);
+        showToast(res.ok ? i18n.t('toastLinkCopied') : i18n.t('toastLinkCopyFail'));
+      });
+    }
 
     document.getElementById('btn-export-snapshot').addEventListener('click', async () => {
       sound.unlock();
@@ -1533,6 +1566,7 @@ async function boot() {
         snapCanvas,
         `lantern-pier-${spotId}-${spotLit}lanterns-${stamp}.png`,
         portalSafeText(i18n.t('snapshotShareText', { spot: spotLabel, lit: spotLit, total: spotTotal }), portal),
+        shareUrl,
       );
       if (res.ok) showToast(i18n.t('toastSnapshotSaved'));
       else if (res.method === 'cancelled') showToast(i18n.t('toastSnapshotCancelled'));
@@ -1583,6 +1617,7 @@ async function boot() {
           lanterns: cardMeta.lanternsValue,
           days: vs.totalVisitDays,
         }), portal),
+        shareUrl,
       );
       if (res.ok) showToast(i18n.t('toastPierCardSaved'));
       else if (res.method === 'cancelled') showToast(i18n.t('toastSnapshotCancelled'));

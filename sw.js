@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lantern-pier-v0.3.1-r1';
+const CACHE_NAME = 'lantern-pier-v0.3.2-r1';
 const CORE_ASSETS = [
   './',
   './index.html',
